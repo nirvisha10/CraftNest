@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CraftNest | Handmade Marketplace</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 6%;
+            background: #75472f;
+            color: white;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #fffaf5;
+            color: #75472f;
+            cursor: pointer;
+        }
+        .banner {
+            text-align: center;
+            padding: 55px 20px;
+            background: #ead8c5;
+        }
+        .banner h1 {
+            font-size: 36px;
+            margin: 0 0 12px;
+            color: #75472f;
+        }
+        .section {
+            padding: 25px 6%;
+        }
+        .section h2 {
+            color: #75472f;
+        }
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px #0001;
+        }
+        .card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+        }
+        .details {
+            padding: 16px;
+        }
+        .details h3 {
+            margin: 0 0 8px;
+        }
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #75472f;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .category {
+            background: #ead8c5;
+            padding: 10px 18px;
+            border-radius: 20px;
+        }
+        .product-btn {
+    display: inline-block;
+    background: #75472f;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+    width: 100%;
+}
+
+.product-btn:hover {
+    background: #593421;
+}
+.nav-link {
+    color: white;
+    text-decoration: none;
+    padding: 10px 12px;
+    border: 1px solid white;
+    border-radius: 8px;
+}
+.nav-right { flex-wrap: wrap; }
+.category {
+    color: #40342c;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.category:hover {
+    background: #75472f;
+    color: white;
+}
+.category.active {
+    background: #75472f;
+    color: white;
+}
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-form input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #c9b5a5;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.search-form button {
+    background: #75472f;
+    color: white;
+}
+
+.search-form a {
+    color: #75472f;
+}
+.nav-feature {
+    background: #ead8c5;
+    color: #75472f;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    border: 1px solid #ead8c5;
+}
+
+.nav-feature:hover {
+    background: #d9bea5;
+    color: #593421;
+}
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">CraftNest</div>
+        <div class="nav-right">
+            <span>Hi, {{ user.firstName }}</span>
+            <a class="nav-link" href="{% url 'customer_cart' %}">Cart</a>
+            <a class="nav-link" href="{% url 'customer_wishlist' %}">Wishlist</a>
+            <a class="nav-link" href="{% url 'customer_profile' %}">My Profile</a>
+            <a class="nav-link" href="{% url 'customer_orders' %}">My Orders</a>
+
+<a class="nav-feature"
+   href="{% url 'customer_customization_requests' %}">
+    My Customization Requests
+</a>
+
+<a class="nav-feature" href="{% url 'contact_us' %}">
+    Contact Us
+</a>
+            <form method="POST" action="{% url 'customer_logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="banner">
+        <h1>Welcome to CraftNest</h1>
+        <p>Discover unique handmade products.</p>
+    </div>
+    <section class="section">
+    <form method="GET" action="{% url 'customer_home' %}"
+          class="search-form">
+
+        {% if selected_category %}
+            <input type="hidden" name="category"
+                   value="{{ selected_category }}">
+        {% endif %}
+
+        <input type="search" name="q" value="{{ search }}"
+               placeholder="Search handmade products...">
+
+        <button type="submit">Search</button>
+
+        <a href="{% url 'customer_home' %}">Clear</a>
+    </form>
+</section>
+
+    <section class="section">
+    <h2>Categories</h2>
+
+    <div class="categories">
+        <a class="category {% if not selected_category %}active{% endif %}"
+   href="{% url 'customer_home' %}">
+    All Products
+</a>
+
+        {% for category in categories %}
+            <a class="category {% if selected_category == category.id|stringformat:'s' %}active{% endif %}"
+   href="{% url 'customer_home' %}?category={{ category.id }}">
+    {{ category.category_name }}
+</a>
+        {% empty %}
+            <p>No categories available.</p>
+        {% endfor %}
+    </div>
+</section>
+
+    <section class="section">
+        <h2>Handmade Products</h2>
+        <div class="products">
+            {% for product in products %}
+                <div class="card">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             alt="{{ product.product_name }}">
+                    {% endif %}
+                    <div class="details">
+                        <h3>{{ product.product_name }}</h3>
+                        <p>{{ product.category.category_name }}</p>
+                        <p>{{ product.description|truncatechars:80 }}</p>
+                        <p class="price">₹{{ product.price }}</p>
+                        <p>Material: {{ product.material }}</p>
+                        <p>Stock: {{ product.stock }}</p>
+                        <a class="product-btn"
+                            href="{% url 'product_details' product.id %}">
+                            View Details
+                        </a>
+                        <a class="product-btn"
+   href="{% url 'customize_product' product.id %}"
+   style="margin-top: 10px; background: #b17a50;">
+    Customize Product
+</a>
+
+                    </div>
+                </div>
+            {% empty %}
+                <p>No products available right now.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</body>
+</html>

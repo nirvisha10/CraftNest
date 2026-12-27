@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wishlist | CraftNest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+            margin: 0;
+        }
+        nav { background: #75472f; padding: 18px 6%; }
+        nav a { color: white; text-decoration: none; }
+        main { max-width: 850px; margin: 30px auto; padding: 16px; }
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 14px;
+        }
+        img { width: 160px; height: 140px; object-fit: cover; }
+        h1, h2 { color: #75472f; }
+        a { color: #75472f; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+
+    <main>
+        <h1>My Wishlist</h1>
+
+        {% for item in items %}
+            <div class="card">
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.product_name }}">
+                {% endif %}
+                <h2>{{ item.product.product_name }}</h2>
+                <p>₹{{ item.product.price }}</p>
+                <a href="{% url 'product_details' item.product.id %}">
+                    View Details
+                </a>
+                <form method="POST"
+      action="{% url 'remove_wishlist' item.id %}"
+      style="margin-top: 12px;">
+    {% csrf_token %}
+    <button type="submit"
+            style="background: #75472f; color: white;
+                   border: none; padding: 10px 16px;
+                   border-radius: 8px; cursor: pointer;">
+        Remove from Wishlist
+    </button>
+</form>
+            </div>
+        {% empty %}
+            <p>Your wishlist is empty.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

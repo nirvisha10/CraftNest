@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Product | CraftNest</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1eb;
+            color: #35271f;
+        }
+        nav {
+            background: #70452f;
+            color: white;
+            padding: 18px 6%;
+            font-size: 27px;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 16px;
+        }
+        h1 { color: #70452f; margin-top: 0; }
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9c9bc;
+            border-radius: 8px;
+            font: inherit;
+        }
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #70452f;
+            color: white;
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .back { background: #eee3d9; color: #70452f; }
+    </style>
+</head>
+<body>
+    <nav>CraftNest</nav>
+    <main class="container">
+        <h1>Add Product</h1>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label for="product_name">Product Name</label>
+            <input id="product_name" name="product_name" required>
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.category_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4"></textarea>
+
+            <label for="price">Price (₹)</label>
+            <input id="price" name="price" type="number"
+                   min="0" step="0.01" required>
+
+            <label for="stock">Stock</label>
+            <input id="stock" name="stock" type="number"
+                   min="0" required>
+
+            <label for="material">Material</label>
+            <input id="material" name="material">
+
+            <label for="image">Product Image</label>
+            <input id="image" name="image" type="file" accept="image/*" required>
+
+            <button type="submit">Add Product</button>
+            <a class="back" href="{% url 'seller_dashboard' %}">
+                Back to Dashboard
+            </a>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customization Requests | CraftNest</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1eb;
+            color: #35271f;
+        }
+
+        header {
+            background: #65452f;
+            color: white;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back {
+            display: inline-block;
+            background: #65452f;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .request {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .status {
+            display: inline-block;
+            background: #f0e3d4;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .details {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CraftNest | Customization Requests</h2>
+</header>
+
+<main>
+
+    <a class="back" href="{% url 'seller_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+    <h1>Customer Customization Requests</h1>
+
+    <p>Seller: {{ seller.firstName }} {{ seller.lastName }}</p>
+
+    {% for item in customization_requests %}
+
+        <div class="request">
+
+            <h3>Request #{{ item.id }}</h3>
+
+            <p>
+                <strong>Product:</strong>
+                {{ item.product.product_name }}
+            </p>
+
+            <p>
+                <strong>Customer:</strong>
+                {{ item.customer.firstName }}
+                {{ item.customer.lastName }}
+            </p>
+
+            <p>
+                <strong>Request Date:</strong>
+                {{ item.created_at }}
+            </p>
+
+            <p><strong>Customization Details:</strong></p>
+
+            <p class="details">{{ item.customization_details }}</p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status">
+                    {{ item.get_status_display }}
+                </span>
+            </p>
+
+            {% if item.seller_response %}
+                <p>
+                    <strong>Your Response:</strong>
+                    {{ item.seller_response }}
+                </p>
+            {% endif %}
+            {% if item.status == "pending" %}
+
+    <hr>
+
+    <form method="POST"
+          action="{% url 'seller_update_customization_request' item.id %}">
+
+        {% csrf_token %}
+
+        <label><strong>Select Action:</strong></label>
+
+        <select name="status" required>
+            <option value="accepted">Accept Request</option>
+            <option value="rejected">Reject Request</option>
+        </select>
+
+        <br><br>
+
+        <label><strong>Reply to Customer:</strong></label>
+
+        <textarea name="seller_response"
+                  rows="3"
+                  placeholder="Write your response here..."></textarea>
+
+        <br><br>
+
+        <button type="submit">Send Response</button>
+
+    </form>
+
+{% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="request">
+            <p>Abhi tak koi customization request nahi aayi hai.</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | CraftNest</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+        }
+        nav {
+            background: #75472f;
+            padding: 18px 6%;
+        }
+        nav a { color: white; text-decoration: none; }
+        main {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+        }
+        h1 { color: #75472f; }
+        label { display: block; font-weight: bold; margin-top: 15px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            background: #75472f;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .errorlist { color: #b00020; }
+        .message { background: #ead8c5; padding: 12px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+
+    <main>
+        <h1>My Profile</h1>
+        <p>Name: {{ user.firstName }} {{ user.lastName }}</p>
+        <p>Email: {{ user.email }}</p>
+
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+
+        {% if profile.image %}
+            <img src="{{ profile.image.url }}"
+                 alt="Profile image" width="100">
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit">Save Profile</button>
+        </form>
+    </main>
+</body>
+</html>

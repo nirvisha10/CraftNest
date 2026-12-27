@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Cart | CraftNest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+            margin: 0;
+        }
+        nav {
+            background: #75472f;
+            padding: 18px 6%;
+        }
+        nav a { color: white; text-decoration: none; }
+        main { max-width: 850px; margin: 30px auto; padding: 16px; }
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 14px;
+        }
+        img { width: 120px; height: 120px; object-fit: cover; }
+        h1, h2 { color: #75472f; }
+        a { color: #75472f; }
+        button {
+    background: #75472f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+
+    <main>
+        <h1>My Cart</h1>
+
+        {% for row in cart_items %}
+            <div class="card">
+                {% if row.item.product.image %}
+                    <img src="{{ row.item.product.image.url }}"
+                         alt="{{ row.item.product.product_name }}">
+                {% endif %}
+                <h2>{{ row.item.product.product_name }}</h2>
+                <p>Price: ₹{{ row.item.price|floatformat:2 }}</p>
+                <form method="POST"
+      action="{% url 'update_cart' row.item.id %}"
+      style="display: flex; align-items: center; gap: 10px;">
+    {% csrf_token %}
+
+    <button type="submit" name="action" value="decrease"
+            {% if row.item.quantity <= 1 %}disabled{% endif %}>
+        −
+    </button>
+
+    <span>Quantity: {{ row.item.quantity }}</span>
+
+    <button type="submit" name="action" value="increase">
+        +
+    </button>
+
+    <button type="submit" name="action" value="remove">
+        Remove
+    </button>
+</form>
+                <p>Subtotal: ₹{{ row.subtotal|floatformat:2 }}</p>
+                <a href="{% url 'product_details' row.item.product.id %}">
+                    View Product
+                </a>
+            </div>
+        {% empty %}
+            <p>Your cart is empty.</p>
+        {% endfor %}
+
+        {% if cart_items %}
+    <div class="card">
+        <h2>Total: ₹{{ total|floatformat:2 }}</h2>
+        <a href="{% url 'checkout' %}"
+           style="display: inline-block; background: #75472f;
+                  color: white; padding: 12px 20px;
+                  border-radius: 8px; text-decoration: none;">
+            Proceed to Checkout
+        </a>
+    </div>
+{% endif %}
+    </main>
+</body>
+</html>

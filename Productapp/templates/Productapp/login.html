@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CraftNest | Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #f3e9dd;
+            color: #40342c;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            background: #fffaf5;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px #0002;
+        }
+        h1, h2, p {
+            text-align: center;
+        }
+        h1 {
+            color: #75472f;
+            margin: 0 0 8px;
+        }
+        h2 {
+            font-size: 22px;
+            margin: 0 0 20px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #d6c5b6;
+            border-radius: 7px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #75472f;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #59331f;
+        }
+        a {
+            color: #75472f;
+            font-weight: bold;
+        }
+        .message {
+            padding: 10px;
+            border-radius: 6px;
+            background: #fce5e5;
+        }
+        .success {
+            background: #dff2df;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>CraftNest</h1>
+    <h2>Customer Login</h2>
+
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password"
+               placeholder="Enter your password"
+               autocomplete="current-password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>New user?
+        <a href="{% url 'customer_register' %}">Register</a>
+    </p>
+</div>
+</body>
+</html>

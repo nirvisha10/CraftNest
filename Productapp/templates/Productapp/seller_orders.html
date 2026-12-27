@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seller Orders | CraftNest</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1eb;
+            color: #35271f;
+        }
+        header {
+            background: #65452f;
+            color: white;
+            padding: 20px;
+        }
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .back {
+            display: inline-block;
+            background: #65452f;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+        .order {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 18px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+        .status {
+            background: #f0e3d4;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        select {
+    padding: 10px;
+    border: 1px solid #cbb7a5;
+    border-radius: 8px;
+    margin: 8px 4px;
+}
+
+.update-btn {
+    background: #65452f;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h2>CraftNest | Seller Orders</h2>
+    </header>
+
+    <main>
+        <a class="back" href="{% url 'seller_dashboard' %}">
+            Back to Dashboard
+        </a>
+
+        <h1>My Orders</h1>
+        <p>Seller: {{ seller.firstName }} {{ seller.lastName }}</p>
+
+        {% for order in orders %}
+            <div class="order">
+                <h3>Order #{{ order.id }}</h3>
+                <p><strong>Product:</strong> {{ order.product.product_name }}</p>
+                <p><strong>Customer:</strong> {{ order.user.firstName }} {{ order.user.lastName }}</p>
+                <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+                <p><strong>Total:</strong> ₹{{ order.total_price }}</p>
+                <p><strong>Order Date:</strong> {{ order.order_date }}</p>
+                <p><strong>Delivery Date:</strong> {{ order.delivery_date }}</p>
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status">{{ order.get_status_display }}</span>
+                </p>
+                {% if order.seller_payment %}
+    <p>
+        <strong>Payment Method:</strong>
+        {{ order.seller_payment.get_payment_method_display }}
+    </p>
+    <p>
+        <strong>Payment Status:</strong>
+        {{ order.seller_payment.get_status_display }}
+    </p>
+    <p>
+        <strong>Payment Amount:</strong>
+        ₹{{ order.seller_payment.amount }}
+    </p>
+{% else %}
+    <p><strong>Payment:</strong> No payment record found.</p>
+{% endif %}
+                <form method="POST" action="{% url 'seller_update_order_status' order.id %}">
+    {% csrf_token %}
+
+    <label for="status-{{ order.id }}">Update Status:</label>
+
+    <select name="status" id="status-{{ order.id }}" required>
+        <option value="pending" {% if order.status == "pending" %}selected{% endif %}>
+            Pending
+        </option>
+        <option value="shipped" {% if order.status == "shipped" %}selected{% endif %}>
+            Shipped
+        </option>
+        <option value="delivered" {% if order.status == "delivered" %}selected{% endif %}>
+            Delivered
+        </option>
+    </select>
+
+    <button type="submit" class="update-btn">Update Status</button>
+</form>
+                {% if order.seller_payment.payment_method == "cash on delivery" and order.seller_payment.status == "pending" and order.status == "delivered" %}
+    <form method="post" action="{% url 'seller_mark_cod_paid' order.id %}">
+        {% csrf_token %}
+        <button type="submit" class="update-btn">
+            Mark as Paid
+        </button>
+    </form>
+{% endif %}
+            </div>
+        {% empty %}
+            <div class="order">
+                <p>Abhi tak koi order nahi aaya hai.</p>
+            </div>
+        {% endfor %}
+    </main>
+</body>
+</html>

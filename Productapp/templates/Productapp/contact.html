@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | CraftNest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f4ef;
+            color: #382c25;
+            margin: 0;
+        }
+        nav {
+            background: #754c35;
+            padding: 18px 8%;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+        main {
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+        }
+        label {
+            display: block;
+            margin-top: 14px;
+        }
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #c9b5a5;
+            border-radius: 8px;
+            font: inherit;
+        }
+        button {
+            margin-top: 18px;
+            padding: 12px 22px;
+            background: #754c35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .message {
+            padding: 12px;
+            background: #ead8c5;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+
+    <main>
+        <h1>Contact Us</h1>
+
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+
+        <form method="POST" action="{% url 'contact_us' %}">
+            {% csrf_token %}
+
+            <label for="name">Name</label>
+            <input id="name" name="Name" type="text" required>
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required>
+
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" required>
+
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" required>
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+
+            <button type="submit">Send Message</button>
+        </form>
+    </main>
+</body>
+</html>

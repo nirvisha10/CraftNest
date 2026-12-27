@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Orders | CraftNest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+            margin: 0;
+        }
+        nav { background: #75472f; padding: 18px 6%; }
+        nav a { color: white; text-decoration: none; }
+        main { max-width: 800px; margin: 30px auto; padding: 16px; }
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 14px;
+        }
+        h1, h2 { color: #75472f; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+    <main>
+        <h1>My Orders</h1>
+
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+
+        {% for order in orders %}
+            <div class="card">
+                <h2>Order #{{ order.id }}</h2>
+                <p>Product: {{ order.product.product_name }}</p>
+                <p>Quantity: {{ order.quantity }}</p>
+                <p>Total: ₹{{ order.total_price }}</p>
+                <p>Order Date: {{ order.order_date }}</p>
+                <p>Estimated Delivery: {{ order.delivery_date }}</p>
+                <p>Status: {{ order.get_status_display }}</p>
+                <p>Address: {{ order.shipping_address.address }}</p>
+            </div>
+        {% empty %}
+            <p>You have not placed any orders yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

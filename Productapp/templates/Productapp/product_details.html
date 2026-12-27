@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | CraftNest</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f4ef;
+            margin: 0;
+            color: #382c25;
+        }
+
+        nav {
+            background: #754c35;
+            padding: 18px 8%;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .product {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .product img {
+            width: 100%;
+            max-width: 400px;
+            height: 350px;
+            object-fit: contain;
+        }
+
+        .price {
+            font-size: 26px;
+            color: #754c35;
+            font-weight: bold;
+        }
+        .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.actions button {
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 1px solid #754c35;
+}
+
+.cart-btn {
+    background: #754c35;
+    color: white;
+}
+
+.wish-btn {
+    background: white;
+    color: #754c35;
+}
+
+.actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.review-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ead8c5;
+}
+
+.review-section textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #c9b5a5;
+    border-radius: 8px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.review-section button {
+    background: #754c35;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.review-card {
+    background: #f8f4ef;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.review-card small {
+    color: #765e50;
+}
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="{% url 'customer_home' %}">← Back to Home</a>
+    </nav>
+
+    <main class="product">
+        {% if product.image %}
+            <img src="{{ product.image.url }}"
+                 alt="{{ product.product_name }}">
+        {% endif %}
+
+        <h1>{{ product.product_name }}</h1>
+        <p class="price">₹{{ product.price }}</p>
+        <p>{{ product.description }}</p>
+        <p><strong>Material:</strong> {{ product.material }}</p>
+        <p><strong>Stock:</strong> {{ product.stock }}</p>
+        {% if messages %}
+    {% for message in messages %}
+        <p style="padding: 12px; background: #ead8c5;
+                  border-radius: 8px;">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endif %}
+
+<div class="actions">
+    <form method="POST"
+          action="{% url 'add_to_cart' product.id %}">
+        {% csrf_token %}
+        <button type="submit" class="cart-btn"
+                {% if product.stock <= 0 %}disabled{% endif %}>
+            Add to Cart
+        </button>
+    </form>
+
+    <form method="POST"
+          action="{% url 'add_to_wishlist' product.id %}">
+        {% csrf_token %}
+        <button type="submit" class="wish-btn">
+            ♡ Add to Wishlist
+        </button>
+    </form>
+</div>
+            <section class="review-section">
+        <h2>Write a Review</h2>
+
+        <form method="POST"
+              action="{% url 'add_review' product.id %}">
+            {% csrf_token %}
+
+            <label for="comment">Your Review</label>
+            <textarea
+                id="comment"
+                name="comment"
+                rows="4"
+                placeholder="Write your experience with this product..."
+                required
+            ></textarea>
+
+            <button type="submit">Submit Review</button>
+        </form>
+
+        <h2>Customer Reviews</h2>
+
+        {% for review in reviews %}
+            <div class="review-card">
+                <strong>
+                    {{ review.user.firstName }}
+                    {{ review.user.lastName }}
+                </strong>
+                <p>{{ review.comment }}</p>
+                <small>{{ review.review_date|date:"d M Y" }}</small>
+            </div>
+        {% empty %}
+            <p>No reviews yet. Be the first to review!</p>
+        {% endfor %}
+    </section>
+    </main>
+</body>
+</html>

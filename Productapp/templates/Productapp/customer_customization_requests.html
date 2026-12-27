@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Customization Requests | CraftNest</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1eb;
+            color: #35271f;
+        }
+
+        header {
+            background: #65452f;
+            color: white;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back {
+            display: inline-block;
+            background: #65452f;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .request {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .status {
+            display: inline-block;
+            background: #f0e3d4;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .details {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    margin: 5px 0 12px;
+    line-height: 1.5;
+}
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CraftNest | My Customization Requests</h2>
+</header>
+
+<main>
+
+    <a class="back" href="{% url 'customer_home' %}">
+        Back to Home
+    </a>
+
+    <h1>My Customization Requests</h1>
+
+    {% for item in customization_requests %}
+
+        <div class="request">
+
+            <h3>Request #{{ item.id }}</h3>
+
+            <p>
+                <strong>Product:</strong>
+                {{ item.product.product_name }}
+            </p>
+
+            <p>
+                <strong>My Customization:</strong>
+            </p>
+
+            <p class="details">
+                {{ item.customization_details }}
+            </p>
+
+            <p>
+                <strong>Request Date:</strong>
+                {{ item.created_at }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status">
+                    {{ item.get_status_display }}
+                </span>
+            </p>
+
+            {% if item.seller_response %}
+                <p>
+                    <strong>Seller Response:</strong>
+                </p>
+
+                <p class="details">
+                    {{ item.seller_response }}
+                </p>
+            {% else %}
+                <p>Waiting for seller response.</p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="request">
+            <p>You have not submitted any customization requests yet.</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

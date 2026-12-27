@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seller Dashboard | CraftNest</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f1eb;
+            color: #35271f;
+        }
+        nav {
+            background: #70452f;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { font-size: 27px; font-weight: bold; }
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 24px;
+        }
+        .welcome {
+            background: linear-gradient(120deg, #70452f, #ad7955);
+            color: white;
+            border-radius: 18px;
+            padding: 32px;
+        }
+        .welcome h1 { margin: 0 0 12px; }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 28px 0 20px;
+        }
+        .add-btn {
+            background: #70452f;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px;
+        }
+        .product-card, .empty {
+            background: white;
+            border: 1px solid #e8ded4;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .product-info, .empty { padding: 18px; }
+        .price { color: #70452f; font-size: 21px; font-weight: bold; }
+        .stock {
+            display: inline-block;
+            background: #e8f2e7;
+            color: #35633c;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .back {
+    display: inline-block;
+    background: #65452f;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+        .seller-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.seller-actions a {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    width: auto;
+}
+    </style>
+</head>
+<body>
+    <nav>
+        <span class="brand">CraftNest</span>
+        <span>Seller Dashboard</span>
+<form method="POST" action="{% url 'seller_logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+    </nav>
+    <main>
+        {% if messages %}
+    {% for message in messages %}
+        <p style="background: #e8f2e7; color: #35633c;
+                  padding: 12px; border-radius: 8px;">
+            {{ message }}
+        </p>
+    {% endfor %}
+{% endif %}
+        <section class="welcome">
+            <h1>Welcome, {{ user.firstName }} {{ user.lastName }}!</h1>
+            <p>Manage your handmade products from here.</p>
+            <strong>Total Products: {{ product_count }}</strong>
+        </section>
+        <div class="section-header">
+    <h2>My Products</h2>
+
+    <div class="seller-actions">
+        <a class="add-btn" href="{% url 'seller_add_product' %}">
+            + Add Product
+        </a>
+
+        <a class="back" href="{% url 'seller_orders' %}">
+            View Orders
+        </a>
+        <a href="{% url 'seller_reviews' %}" class="btn">
+            Customer Reviews
+        </a>
+        <a href="{% url 'seller_customization_requests' %}" class="btn">
+    Customization Requests
+</a>
+    </div>
+</div>
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    {% if product.image %}
+                        <img class="product-image"
+                             src="{{ product.image.url }}"
+                             alt="{{ product.product_name }}">
+                    {% endif %}
+                    <div class="product-info">
+                        <h3>{{ product.product_name }}</h3>
+                        <p class="price">₹{{ product.price }}</p>
+                        <span class="stock">Stock: {{ product.stock }}</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty">Abhi aapne koi product add nahi kiya hai.</div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

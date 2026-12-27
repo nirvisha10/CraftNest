@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout | CraftNest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f4ee;
+            color: #40342c;
+            margin: 0;
+        }
+        nav { background: #75472f; padding: 18px 6%; }
+        nav a { color: white; text-decoration: none; }
+        main { max-width: 750px; margin: 30px auto; padding: 16px; }
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+        h1, h2, a { color: #75472f; }
+        button {
+            background: #75472f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 24px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'customer_cart' %}">← Back to Cart</a>
+    </nav>
+    <main>
+        <h1>Checkout</h1>
+
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+
+        <div class="card">
+            <h2>Shipping Address</h2>
+            <p>{{ user.firstName }} {{ user.lastName }}</p>
+            <p>{{ profile.phone_no }}</p>
+            <p>{{ profile.address }}</p>
+            <p>{{ profile.city.Name }}, {{ profile.state.Name }},
+               {{ profile.county.Name }}</p>
+            <a href="{% url 'customer_profile' %}">Edit Profile</a>
+        </div>
+
+        <div class="card">
+            <h2>Order Summary</h2>
+            {% for item in items %}
+                <p>{{ item.product.product_name }} × {{ item.quantity }}
+                   — ₹{{ item.product.price }}</p>
+            {% endfor %}
+            <hr>
+            <h2>Total: ₹{{ total|floatformat:2 }}</h2>
+        </div>
+
+        <div class="card">
+            <h2>Payment Method</h2>
+            <p>Cash on Delivery (COD)</p>
+            <form method="POST" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <fieldset style="border: 1px solid #ddd; border-radius: 12px;
+                 padding: 16px; margin: 20px 0;">
+    <legend><strong>Payment Method</strong></legend>
+
+    <label style="display: block; padding: 12px 0;">
+        <input type="radio" name="payment_method"
+               value="cash on delivery" checked required>
+        Cash on Delivery
+    </label>
+
+    <label style="display: block; padding: 12px 0;">
+        <input type="radio" name="payment_method"
+               value="demo online" required>
+        Demo Online Payment
+    </label>
+
+    <small>Demo payment does not transfer real money.</small>
+</fieldset>
+                <button type="submit">Place Order</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
