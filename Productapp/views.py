@@ -118,7 +118,10 @@ def customer_login(request):
 @customer_required
 def customer_home(request, user):
     categories = ProductCategory.objects.all()
-    products = HandmadeProduct.objects.filter(stock__gt=0)
+    products = HandmadeProduct.objects.filter(
+        stock__gt=0,
+        is_available=True
+    )
 
     selected_category = request.GET.get("category", "")
     search = request.GET.get("q", "").strip()
@@ -496,7 +499,8 @@ def seller_dashboard(request):
         return redirect("customer_login")
 
     products = HandmadeProduct.objects.filter(
-        user=user
+        user=user,
+        is_available=True
     ).order_by("-id")
 
     return render(request, "Productapp/seller_dashboard.html", {
@@ -560,6 +564,34 @@ def seller_add_product(request):
         "seller": seller,
         "categories": categories,
     })
+@require_POST
+def seller_delete_product(request, product_id):
+    seller_id = request.session.get("seller_id")
+
+    if not seller_id:
+        return redirect("customer_login")
+
+    seller = get_object_or_404(
+        SellerProfile,
+        user_id=seller_id
+    )
+
+    product = get_object_or_404(
+        HandmadeProduct,
+        id=product_id,
+        user_id=seller.user_id,
+        is_available=True
+    )
+
+    product.is_available = False
+    product.save(update_fields=["is_available"])
+
+    messages.success(
+        request,
+        "Product removed successfully!"
+    )
+
+    return redirect("seller_dashboard")
 @require_POST
 def seller_logout(request):
     request.session.flush()

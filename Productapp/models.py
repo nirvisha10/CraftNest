@@ -79,6 +79,7 @@ class HandmadeProduct(models.Model):
     description = models.TextField()
     price = models.FloatField()
     stock = models.IntegerField()
+    is_available = models.BooleanField(default=True)
     material = models.CharField(max_length=100)
     image = models.ImageField(upload_to="HandmadeProduct")
     created_at = models.DateField()
